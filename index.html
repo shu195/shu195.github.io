@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -467,7 +467,7 @@
         <a href="#software">Software</a>
         <a href="#zenodo">Zenodo</a>
         <a href="#contact">Contact</a>
-        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle color theme">LIGHT</button>
+        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle color theme">DARK</button>
       </div>
     </div>
   </nav>
@@ -686,9 +686,9 @@
     const root = document.documentElement;
     const themeBtn = document.getElementById("theme-toggle");
     const savedTheme = localStorage.getItem("theme");
-    if (savedTheme === "light") {
-      root.setAttribute("data-theme", "light");
-      themeBtn.textContent = "DARK";
+    if (savedTheme === "dark") {
+      root.setAttribute("data-theme", "dark");
+      themeBtn.textContent = "LIGHT";
     }
     themeBtn.addEventListener("click", () => {
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
