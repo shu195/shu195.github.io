@@ -70,7 +70,7 @@
       height: 100%;
       z-index: 0;
       pointer-events: none;
-      opacity: 0.55;
+      opacity: 1;
     }
 
     /* Sticky Glass Navigation */
@@ -711,63 +711,222 @@
       });
     });
 
-    // Subtle geodesic / orbital particle field
+    // Realistic astronomical starfield (spectral classes, magnitude distribution, scintillation & Milky Way band)
     const canvas = document.getElementById("geodesic-canvas");
     const ctx = canvas.getContext("2d");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let w = 0, h = 0, nodes = [];
+
+    const SPECTRAL_COLORS = [
+      { rgb: "186, 212, 255", weight: 0.14 }, // O/B blue-white
+      { rgb: "242, 245, 255", weight: 0.34 }, // A white
+      { rgb: "255, 246, 232", weight: 0.28 }, // F/G warm white
+      { rgb: "255, 214, 165", weight: 0.16 }, // K pale orange
+      { rgb: "255, 184, 128", weight: 0.08 }  // M amber
+    ];
+
+    function pickSpectral() {
+      let r = Math.random();
+      for (const s of SPECTRAL_COLORS) {
+        r -= s.weight;
+        if (r <= 0) return s.rgb;
+      }
+      return "242, 245, 255";
+    }
+
+    let w = 0, h = 0, dpr = 1, stars = [], meteor = null, nextMeteorAt = 6000;
+    let rafId = null;
 
     function resize() {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-      const count = Math.min(48, Math.floor((w * h) / 28000));
-      nodes = Array.from({ length: count }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.25,
-        vy: (Math.random() - 0.5) * 0.25,
-        r: Math.random() * 1.4 + 0.6
-      }));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const count = Math.min(440, Math.max(180, Math.floor((w * h) / 4200)));
+      stars = Array.from({ length: count }, () => {
+        // Concentrate ~35% of faint stars slightly along a diagonal Milky Way band
+        const inBand = Math.random() < 0.35;
+        let x = Math.random() * w;
+        let y = Math.random() * h;
+        if (inBand) {
+          const t = Math.random();
+          const spread = (Math.random() - 0.5) * (Math.random() - 0.5) * h * 0.95;
+          x = t * w;
+          y = (0.78 - 0.56 * t) * h + spread;
+          if (y < 0) y += h;
+          if (y > h) y -= h;
+        }
+        // Power-law brightness distribution: many faint pinpoints, few bright stars
+        const u = Math.random();
+        const tier = u < 0.84 ? 0 : (u < 0.965 ? 1 : 2);
+        const radius =
+          tier === 0 ? 0.35 + Math.random() * 0.55 :
+          tier === 1 ? 0.9 + Math.random() * 0.55 :
+                       1.45 + Math.random() * 0.75;
+        const baseAlpha =
+          tier === 0 ? 0.22 + Math.random() * 0.42 :
+          tier === 1 ? 0.55 + Math.random() * 0.35 :
+                       0.82 + Math.random() * 0.18;
+
+        return {
+          x,
+          y,
+          r: radius,
+          tier,
+          rgb: pickSpectral(),
+          baseAlpha,
+          twinkleSpeed: 0.4 + Math.random() * 1.9,
+          twinklePhase: Math.random() * Math.PI * 2,
+          twinkleAmp: tier === 0 ? 0.14 : (tier === 1 ? 0.22 : 0.18),
+          driftX: -(0.008 + radius * 0.008),
+          driftY: 0.003 + radius * 0.003
+        };
+      });
     }
 
-    function draw() {
+    function drawMilkyWay() {
+      // Subtle diagonal galactic dust glow (dark mode only)
+      const g1 = ctx.createRadialGradient(w * 0.25, h * 0.68, 10, w * 0.25, h * 0.68, Math.max(w, h) * 0.52);
+      g1.addColorStop(0, "rgba(96, 138, 214, 0.055)");
+      g1.addColorStop(0.5, "rgba(74, 96, 168, 0.025)");
+      g1.addColorStop(1, "rgba(7, 9, 14, 0)");
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, w, h);
+
+      const g2 = ctx.createRadialGradient(w * 0.74, h * 0.28, 10, w * 0.74, h * 0.28, Math.max(w, h) * 0.48);
+      g2.addColorStop(0, "rgba(148, 126, 216, 0.05)");
+      g2.addColorStop(0.5, "rgba(96, 145, 210, 0.02)");
+      g2.addColorStop(1, "rgba(7, 9, 14, 0)");
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function spawnMeteor(now) {
+      const startX = w * (0.25 + Math.random() * 0.65);
+      const startY = h * (0.04 + Math.random() * 0.32);
+      const angle = Math.PI * (0.68 + Math.random() * 0.14);
+      const speed = 11 + Math.random() * 6;
+      meteor = {
+        x: startX,
+        y: startY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        len: 70 + Math.random() * 60,
+        life: 0,
+        maxLife: 28 + Math.random() * 18
+      };
+      nextMeteorAt = now + 10000 + Math.random() * 14000;
+    }
+
+    function draw(now = 0) {
       ctx.clearRect(0, 0, w, h);
-      const rgb = getComputedStyle(root).getPropertyValue("--canvas-rgb").trim() || "125, 211, 252";
-      for (let i = 0; i < nodes.length; i++) {
-        const a = nodes[i];
-        a.x += a.vx;
-        a.y += a.vy;
-        if (a.x < 0 || a.x > w) a.vx *= -1;
-        if (a.y < 0 || a.y > h) a.vy *= -1;
+      const isDark = root.getAttribute("data-theme") !== "light";
+      const t = now * 0.001;
 
-        ctx.fillStyle = `rgba(${rgb}, 0.38)`;
-        ctx.beginPath();
-        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-        ctx.fill();
+      if (isDark) drawMilkyWay();
 
-        for (let j = i + 1; j < nodes.length; j++) {
-          const b = nodes[j];
-          const dx = a.x - b.x;
-          const dy = a.y - b.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 140) {
-            ctx.strokeStyle = `rgba(${rgb}, ${(1 - dist / 140) * 0.12})`;
-            ctx.lineWidth = 0.8;
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        if (!reducedMotion) {
+          s.x += s.driftX;
+          s.y += s.driftY;
+          if (s.x < -4) s.x = w + 4;
+          if (s.y > h + 4) s.y = -4;
+        }
+
+        const osc = reducedMotion ? 1 : (1 - s.twinkleAmp + s.twinkleAmp * Math.sin(t * s.twinkleSpeed + s.twinklePhase));
+        const alpha = Math.max(0.04, Math.min(1, s.baseAlpha * osc));
+
+        if (isDark) {
+          // Soft halo + subtle diffraction spikes for brightest stars
+          if (s.tier === 2) {
+            const halo = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 5.2);
+            halo.addColorStop(0, `rgba(${s.rgb}, ${alpha * 0.45})`);
+            halo.addColorStop(0.35, `rgba(${s.rgb}, ${alpha * 0.14})`);
+            halo.addColorStop(1, `rgba(${s.rgb}, 0)`);
+            ctx.fillStyle = halo;
             ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
+            ctx.arc(s.x, s.y, s.r * 5.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 4-point subtle telescope diffraction spikes
+            const spike = s.r * 4.2;
+            ctx.strokeStyle = `rgba(${s.rgb}, ${alpha * 0.28})`;
+            ctx.lineWidth = 0.6;
+            ctx.beginPath();
+            ctx.moveTo(s.x - spike, s.y);
+            ctx.lineTo(s.x + spike, s.y);
+            ctx.moveTo(s.x, s.y - spike);
+            ctx.lineTo(s.x, s.y + spike);
             ctx.stroke();
+          } else if (s.tier === 1) {
+            const halo = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 3);
+            halo.addColorStop(0, `rgba(${s.rgb}, ${alpha * 0.25})`);
+            halo.addColorStop(1, `rgba(${s.rgb}, 0)`);
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r * 3, 0, Math.PI * 2);
+            ctx.fill();
           }
+
+          ctx.fillStyle = `rgba(${s.rgb}, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Light mode: delicate celestial star-chart ink pinpoints
+          const inkAlpha = alpha * (s.tier === 2 ? 0.34 : 0.22);
+          ctx.fillStyle = `rgba(30, 58, 138, ${inkAlpha})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r * 0.85, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
+
+      // Occasional faint shooting star in dark mode
+      if (isDark && !reducedMotion) {
+        if (!meteor && now > nextMeteorAt) spawnMeteor(now);
+        if (meteor) {
+          meteor.x += meteor.vx;
+          meteor.y += meteor.vy;
+          meteor.life++;
+          const p = meteor.life / meteor.maxLife;
+          const mAlpha = Math.sin(p * Math.PI) * 0.7;
+          const mag = Math.hypot(meteor.vx, meteor.vy);
+          const tailX = meteor.x - (meteor.vx / mag) * meteor.len;
+          const tailY = meteor.y - (meteor.vy / mag) * meteor.len;
+
+          const grad = ctx.createLinearGradient(meteor.x, meteor.y, tailX, tailY);
+          grad.addColorStop(0, `rgba(235, 244, 255, ${mAlpha})`);
+          grad.addColorStop(1, "rgba(186, 212, 255, 0)");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(meteor.x, meteor.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+
+          if (meteor.life >= meteor.maxLife) meteor = null;
+        }
+      }
+
       if (!reducedMotion && !document.hidden) {
-        requestAnimationFrame(draw);
+        rafId = requestAnimationFrame(draw);
       }
     }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !reducedMotion) {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(draw);
+      }
+    });
 
     window.addEventListener("resize", resize);
     resize();
-    draw();
+    rafId = requestAnimationFrame(draw);
   </script>
 </body>
 </html>
