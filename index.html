@@ -448,6 +448,99 @@
     }
     footer a:hover { text-decoration: underline; }
 
+    /* Scroll progress hairline */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      z-index: 30;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 10px var(--accent);
+      pointer-events: none;
+      transition: width 0.08s linear;
+    }
+
+    /* Dynamic UI animations */
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+    .eyebrow-dot {
+      animation: pulse-dot 2.6s ease-in-out infinite;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px) scale(0.985);
+      filter: blur(4px);
+      transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--delay, 0ms);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    /* Cursor spotlight + 3D tilt cards */
+    .paper-card, .repo-card, .metric-box {
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .paper-card::before, .repo-card::before, .metric-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--accent-soft), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .paper-card:hover::before, .repo-card:hover::before, .metric-box:hover::before {
+      opacity: 1;
+    }
+
+    .tag {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+    .tag:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .pill-link:active, .action-btn:active, .theme-btn:active {
+      transform: scale(0.96);
+    }
+
+    .doi-item {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+    }
+    .doi-item:hover {
+      transform: translateY(-2px);
+    }
+    .doi-arrow {
+      display: inline-block;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+    }
+    .doi-item:hover .doi-arrow {
+      transform: translate(3px, -3px);
+      color: var(--accent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; filter: none; transition: none; }
+      .eyebrow-dot { animation: none; }
+    }
+
     @media (max-width: 720px) {
       .metrics { grid-template-columns: repeat(2, 1fr); }
       .grid-2, .zenodo-list { grid-template-columns: 1fr; }
@@ -457,6 +550,7 @@
   </style>
 </head>
 <body>
+  <div id="scroll-progress" aria-hidden="true"></div>
   <canvas id="geodesic-canvas" aria-hidden="true"></canvas>
 
   <nav>
@@ -735,6 +829,12 @@
 
     let w = 0, h = 0, dpr = 1, stars = [], meteor = null, nextMeteorAt = 6000;
     let rafId = null;
+    let mouseX = 0, mouseY = 0, targetMouseX = 0, targetMouseY = 0;
+
+    window.addEventListener("mousemove", (e) => {
+      targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -827,6 +927,10 @@
 
       if (isDark) drawMilkyWay();
 
+      // Smooth parallax interpolation
+      mouseX += (targetMouseX - mouseX) * 0.04;
+      mouseY += (targetMouseY - mouseY) * 0.04;
+
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
         if (!reducedMotion) {
@@ -836,19 +940,23 @@
           if (s.y > h + 4) s.y = -4;
         }
 
+        const parallax = reducedMotion ? 0 : (s.tier === 0 ? 4 : (s.tier === 1 ? 10 : 18));
+        const sx = s.x - mouseX * parallax;
+        const sy = s.y - mouseY * parallax;
+
         const osc = reducedMotion ? 1 : (1 - s.twinkleAmp + s.twinkleAmp * Math.sin(t * s.twinkleSpeed + s.twinklePhase));
         const alpha = Math.max(0.04, Math.min(1, s.baseAlpha * osc));
 
         if (isDark) {
           // Soft halo + subtle diffraction spikes for brightest stars
           if (s.tier === 2) {
-            const halo = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 5.2);
+            const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, s.r * 5.2);
             halo.addColorStop(0, `rgba(${s.rgb}, ${alpha * 0.45})`);
             halo.addColorStop(0.35, `rgba(${s.rgb}, ${alpha * 0.14})`);
             halo.addColorStop(1, `rgba(${s.rgb}, 0)`);
             ctx.fillStyle = halo;
             ctx.beginPath();
-            ctx.arc(s.x, s.y, s.r * 5.2, 0, Math.PI * 2);
+            ctx.arc(sx, sy, s.r * 5.2, 0, Math.PI * 2);
             ctx.fill();
 
             // 4-point subtle telescope diffraction spikes
@@ -856,31 +964,31 @@
             ctx.strokeStyle = `rgba(${s.rgb}, ${alpha * 0.28})`;
             ctx.lineWidth = 0.6;
             ctx.beginPath();
-            ctx.moveTo(s.x - spike, s.y);
-            ctx.lineTo(s.x + spike, s.y);
-            ctx.moveTo(s.x, s.y - spike);
-            ctx.lineTo(s.x, s.y + spike);
+            ctx.moveTo(sx - spike, sy);
+            ctx.lineTo(sx + spike, sy);
+            ctx.moveTo(sx, sy - spike);
+            ctx.lineTo(sx, sy + spike);
             ctx.stroke();
           } else if (s.tier === 1) {
-            const halo = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 3);
+            const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, s.r * 3);
             halo.addColorStop(0, `rgba(${s.rgb}, ${alpha * 0.25})`);
             halo.addColorStop(1, `rgba(${s.rgb}, 0)`);
             ctx.fillStyle = halo;
             ctx.beginPath();
-            ctx.arc(s.x, s.y, s.r * 3, 0, Math.PI * 2);
+            ctx.arc(sx, sy, s.r * 3, 0, Math.PI * 2);
             ctx.fill();
           }
 
           ctx.fillStyle = `rgba(${s.rgb}, ${alpha})`;
           ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
           ctx.fill();
         } else {
           // Light mode: delicate celestial star-chart ink pinpoints
           const inkAlpha = alpha * (s.tier === 2 ? 0.34 : 0.22);
           ctx.fillStyle = `rgba(30, 58, 138, ${inkAlpha})`;
           ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r * 0.85, 0, Math.PI * 2);
+          ctx.arc(sx, sy, s.r * 0.85, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -927,6 +1035,78 @@
     window.addEventListener("resize", resize);
     resize();
     rafId = requestAnimationFrame(draw);
+
+    // Scroll progress bar
+    const scrollBar = document.getElementById("scroll-progress");
+    window.addEventListener("scroll", () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
+      scrollBar.style.width = pct + "%";
+    }, { passive: true });
+
+    // Staggered scroll-reveal across all UI blocks
+    const revealTargets = [
+      ...document.querySelectorAll(".eyebrow, .hero h1, .hero-bio, .profile-row, .metric-box, .section-head, .tag, .paper-card, .repo-card, .doi-item, footer")
+    ];
+    revealTargets.forEach((el, idx) => {
+      el.classList.add("reveal");
+      const delay = el.closest(".hero") ? Math.min(idx * 55, 420) : (idx % 4) * 65;
+      el.style.setProperty("--delay", delay + "ms");
+    });
+
+    if (!reducedMotion && "IntersectionObserver" in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -24px 0px" });
+      revealTargets.forEach((el) => observer.observe(el));
+    } else {
+      revealTargets.forEach((el) => el.classList.add("visible"));
+    }
+
+    // Smooth count-up animation for metric values
+    if (!reducedMotion) {
+      document.querySelectorAll(".metric-val").forEach((el) => {
+        const raw = el.textContent.trim();
+        const match = raw.match(/^(\d+)(.*)$/);
+        if (!match) return;
+        const target = parseInt(match[1], 10);
+        const suffix = match[2];
+        const start = target > 100 ? target - 26 : 0;
+        const duration = 900;
+        const t0 = performance.now();
+        function step(now) {
+          const p = Math.min(1, (now - t0) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(start + (target - start) * eased) + suffix;
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    // Cursor-tracking spotlight + subtle 3D tilt on interactive cards
+    if (!reducedMotion) {
+      document.querySelectorAll(".paper-card, .repo-card, .metric-box").forEach((card) => {
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          card.style.setProperty("--mx", x + "px");
+          card.style.setProperty("--my", y + "px");
+          const rx = ((y / rect.height) - 0.5) * -4.5;
+          const ry = ((x / rect.width) - 0.5) * 4.5;
+          card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+        });
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = "";
+        });
+      });
+    }
   </script>
 </body>
 </html>
