@@ -1,0 +1,84 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[top=0.55in, bottom=0.55in, left=0.6in, right=0.6in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\newcommand{\href}[2]{#2}
+
+\definecolor{accent}{HTML}{0369A1}
+\definecolor{muted}{HTML}{475569}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\newcommand{\cvsection}[1]{%
+  \vspace{8pt}%
+  {\large\bfseries\color{accent}#1}\par
+  \vspace{-3pt}\rule{\textwidth}{0.6pt}\par
+  \vspace{4pt}%
+}
+
+\begin{document}
+
+% Header
+\begin{center}
+  {\LARGE \textbf{Shubham Barmase}} \\[4pt]
+  \textcolor{muted}{Bhopal, India \;\textbar\; \href{mailto:barmase32@gmail.com}{barmase32@gmail.com} \;\textbar\; \href{https://shu195.github.io}{shu195.github.io}} \\[2pt]
+  \textcolor{muted}{
+    \href{https://arxiv.org/a/barmase_s_1.html}{arXiv: barmase\_s\_1} \;\textbar\;
+    \href{https://orcid.org/0009-0006-3806-0932}{ORCID: 0009-0006-3806-0932} \;\textbar\;
+    \href{https://github.com/shu195}{GitHub: shu195} \;\textbar\;
+    \href{https://huggingface.co/spacetime9}{HuggingFace: spacetime9}
+  }
+\end{center}
+
+\cvsection{Research Interests}
+Geometric Deep Learning, 4D Tensor-Network Architectures, Quaternion Algebra, Stiefel Manifold Optimization, Variational / Lagrangian Mechanics in Optimization, Analytic Number Theory, Formal Verification, and Theoretical/Computational Astrophysics.
+
+\cvsection{Education}
+\textbf{SAGE University Bhopal} \hfill \textit{Aug 2023 -- Jun 2026} \\
+\textit{Bachelor of Science (B.Sc.) in Physics}, School of Sciences \hfill Bhopal, India
+
+\cvsection{Preprints \& Publications}
+\begin{enumerate}
+  \setlength{\itemsep}{4pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{Shubham Barmase}. ``Stiefel-Projected 4D Tucker Fast-Weight Memory: Zero-SVD Cubic-Kernel Linear Attention, Exact Subspace Unlearning and O(1) Multi-Hop Retrieval.'' \textit{arXiv preprint} \href{https://arxiv.org/abs/2611.36196}{\texttt{arXiv:2611.36196 [cs.LG]}} (Nov 2026). \\
+  {\small Formulates manifold-constrained 4D Tucker fast-weight memory updates on the Stiefel manifold without SVD overhead, enabling cubic-kernel linear attention, exact subspace unlearning, and $O(1)$ multi-hop retrieval.}
+
+  \item \textbf{Shubham Barmase}. ``Quaternion-Tucker ZigZag Networks.'' \textit{arXiv preprint} \href{https://arxiv.org/abs/2611.33983}{\texttt{arXiv:2611.33983 [cs.LG]}} (Nov 2026). \href{https://github.com/shu195/QuatTucker-ZigZagGPT}{\texttt{[Code]}} \\
+  {\small Introduces a 4D hypercomplex tensor-decomposition architecture combining quaternion algebra with Tucker factorization for parameter-efficient sequence modeling.}
+\end{enumerate}
+
+\cvsection{Research Software \& Open-Source Artifacts}
+\begin{itemize}
+  \setlength{\itemsep}{4pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{QuatTucker-ZigZagGPT} \hfill \href{https://github.com/shu195/QuatTucker-ZigZagGPT}{\texttt{github.com/shu195/QuatTucker-ZigZagGPT}} \\
+  Reference implementation of Quaternion-Tucker ZigZag Networks for hypercomplex sequence modeling; accompanying weights and checkpoints hosted on HuggingFace (\href{https://huggingface.co/spacetime9}{\texttt{spacetime9}}).
+
+  \item \textbf{Euler--Lagrange Neural Optimizer} \hfill \href{https://github.com/shu195/euler-lagrange-neural-optimizer}{\texttt{github.com/shu195/euler-lagrange-neural-optimizer}} \\
+  Variational neural optimization framework deriving parameter update rules from continuous-time Lagrangian mechanics and action principles.
+
+  \item \textbf{Dual LP \& Lattice Bounds (Lehmer / Giuga)} \hfill \href{https://github.com/shu195/lehmer-dual-lp-bound}{\texttt{github.com/shu195/lehmer-dual-lp-bound}} \\
+  Exact dual linear programming and lattice-obstruction verification for Lehmer's totient problem and Giuga's conjecture using arbitrary-precision arithmetic and formal proofs.
+
+  \item \textbf{CERN Zenodo Research Archive} \\
+  Permanent DOIs:
+  \href{https://doi.org/10.5281/zenodo.24424501}{\texttt{10.5281/zenodo.24424501}},
+  \href{https://doi.org/10.5281/zenodo.24011081}{\texttt{10.5281/zenodo.24011081}}, \\
+  \href{https://doi.org/10.5281/zenodo.23423238}{\texttt{10.5281/zenodo.23423238}},
+  \href{https://doi.org/10.5281/zenodo.23032915}{\texttt{10.5281/zenodo.23032915}}.
+\end{itemize}
+
+\cvsection{Technical Skills}
+\begin{itemize}
+  \setlength{\itemsep}{2pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{Languages \& Tools:} Python, C++, \LaTeX{}, Git/GitHub, Lean 4
+  \item \textbf{Domains:} PyTorch / Deep Learning, Tensor Decompositions, Linear Programming, Symbolic \& Numerical Verification
+\end{itemize}
+
+\end{document}
