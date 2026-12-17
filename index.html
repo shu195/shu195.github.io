@@ -610,7 +610,7 @@
 
       <div class="metrics">
         <div class="metric-box">
-          <div class="metric-val">2</div>
+          <div class="metric-val">3</div>
           <div class="metric-label">arXiv cs.LG Papers</div>
         </div>
         <div class="metric-box">
@@ -618,7 +618,7 @@
           <div class="metric-label">CERN Zenodo DOIs</div>
         </div>
         <div class="metric-box">
-          <div class="metric-val">3+</div>
+          <div class="metric-val">4+</div>
           <div class="metric-label">Research Repos</div>
         </div>
         <div class="metric-box">
@@ -651,6 +651,30 @@
       </div>
 
       <div class="paper-list">
+        <article class="paper-card">
+          <div class="paper-top">
+            <span class="badge">arXiv:2612.26243</span>
+            <span class="badge badge-secondary">cs.LG</span>
+            <span class="paper-year">Dec 2026</span>
+          </div>
+          <h3 class="paper-title">
+            Multi-Head Signed-Palette Attention: O(T · K) Decayed Linear Sequence Mixing That Outperforms RoPE + FlashAttention with Zero-Shot 8x Length Extrapolation
+          </h3>
+          <p class="paper-desc">
+            Introduces an O(T·K) linear-time sequence mixer with zero QKᵀ matrices, causal depthwise Conv1D, dynamic-decay memory buckets (K=8, 2 KB/head in fp32), and a signed retrieval palette. Outperforms a 95.2M Llama + RoPE + FlashAttention baseline on Streaming FineWeb by 15.3% PPL at T=256 and 27.3% at T=2048 (8x zero-shot); fused Triton kernel runs 13.19x faster than FlashAttention at T=65536.
+          </p>
+          <div class="paper-actions">
+            <a class="action-btn" href="https://arxiv.org/abs/2612.26243" target="_blank" rel="noopener">arXiv Paper ↗</a>
+            <a class="action-btn" href="https://github.com/shu195/multihead-signed-palette-attention" target="_blank" rel="noopener">GitHub Repo ↗</a>
+            <button class="action-btn copy-bib" type="button" data-bib="@article{barmase2026signedpalette,
+  title={Multi-Head Signed-Palette Attention: O(T * K) Decayed Linear Sequence Mixing That Outperforms RoPE + FlashAttention with Zero-Shot 8x Length Extrapolation},
+  author={Barmase, Shubham},
+  journal={arXiv preprint arXiv:2612.26243},
+  year={2026}
+}">Copy BibTeX</button>
+          </div>
+        </article>
+
         <article class="paper-card">
           <div class="paper-top">
             <span class="badge">arXiv:2611.36196</span>
@@ -706,6 +730,16 @@
       </div>
 
       <div class="grid-2">
+        <div class="repo-card">
+          <div>
+            <div class="repo-name">multihead-signed-palette-attention</div>
+            <p class="repo-desc">Pure-Python fused Triton kernel &amp; PyTorch implementation of O(T·K) linear sequence mixing (13.19x faster than FlashAttention at T=65536).</p>
+          </div>
+          <div class="paper-actions">
+            <a class="action-btn" href="https://github.com/shu195/multihead-signed-palette-attention" target="_blank" rel="noopener">Repository ↗</a>
+          </div>
+        </div>
+
         <div class="repo-card">
           <div>
             <div class="repo-name">QuatTucker-ZigZagGPT</div>

@@ -1,6 +1,6 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[10pt,a4paper]{article}
 
-\usepackage[top=0.55in, bottom=0.55in, left=0.6in, right=0.6in]{geometry}
+\usepackage[top=0.48in, bottom=0.48in, left=0.55in, right=0.55in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
@@ -16,18 +16,18 @@
 \tolerance=1000
 
 \newcommand{\cvsection}[1]{%
-  \vspace{13pt}%
+  \vspace{10pt}%
   {\large\bfseries\color{accent}#1}\par
   \vspace{2pt}\hrule height 0.6pt\par
-  \vspace{6pt}%
+  \vspace{5pt}%
 }
 
 \begin{document}
 
 % Header
 \begin{center}
-  {\LARGE \textbf{Shubham Barmase}} \\[5pt]
-  {\small\textcolor{muted}{Bhopal, India \;\textbar\; barmase32@gmail.com \;\textbar\; \texttt{shu195.github.io}}} \\[3pt]
+  {\LARGE \textbf{Shubham Barmase}} \\[4pt]
+  {\small\textcolor{muted}{Bhopal, India \;\textbar\; barmase32@gmail.com \;\textbar\; \texttt{shu195.github.io}}} \\[2pt]
   {\small\textcolor{muted}{
     arXiv: \texttt{barmase\_s\_1} \;\textbar\;
     ORCID: \texttt{0009-0006-3806-0932} \;\textbar\;
@@ -35,10 +35,10 @@
     HuggingFace: \texttt{spacetime9}
   }}
 \end{center}
-\vspace{2pt}
+\vspace{1pt}
 
 \cvsection{Research Interests}
-Geometric Deep Learning, 4D Tensor-Network Architectures, Quaternion Algebra, Stiefel Manifold Optimization, Variational / Lagrangian Mechanics in Optimization, Analytic Number Theory, Formal Verification, and Theoretical \& Computational Astrophysics.
+Geometric Deep Learning, Linear-Time Sequence Mixing \& Triton Kernels, 4D Tensor-Network Architectures, Stiefel Manifold Optimization, Variational / Lagrangian Optimization, Analytic Number Theory, and Theoretical \& Computational Astrophysics.
 
 \cvsection{Education}
 \textbf{SAGE University Bhopal} \hfill \textit{Aug 2023 -- Jun 2026} \\
@@ -46,10 +46,13 @@ Geometric Deep Learning, 4D Tensor-Network Architectures, Quaternion Algebra, St
 
 \cvsection{Preprints \& Publications}
 \begin{enumerate}
-  \setlength{\itemsep}{6pt}
+  \setlength{\itemsep}{5pt}
   \setlength{\parskip}{0pt}
   \setlength{\topsep}{0pt}
   \setlength{\partopsep}{0pt}
+  \item \textbf{Shubham Barmase}. ``Multi-Head Signed-Palette Attention: O($T \cdot K$) Decayed Linear Sequence Mixing That Outperforms RoPE + FlashAttention with Zero-Shot 8x Length Extrapolation.'' \textit{arXiv preprint} \texttt{arXiv:2612.26243 [cs.LG]} (Dec 2026). \\
+  {\small\textcolor{muted}{Introduces an $O(T \cdot K)$ linear-time sequence mixer with zero $QK^\top$ matrices, causal depthwise \texttt{Conv1D}, dynamic-decay memory buckets ($K=8$, 2\,KB/head in \texttt{fp32}), and a signed retrieval palette. Outperforms a 95.2M Llama + RoPE + FlashAttention baseline on Streaming FineWeb by 15.3\% PPL at $T=256$ and 27.3\% at $T=2048$ (8x zero-shot); fused Triton kernel runs 13.19x faster than FlashAttention at $T=65536$ with lower peak VRAM ($T \ge 512$).}}
+
   \item \textbf{Shubham Barmase}. ``Stiefel-Projected 4D Tucker Fast-Weight Memory: Zero-SVD Cubic-Kernel Linear Attention, Exact Subspace Unlearning and O(1) Multi-Hop Retrieval.'' \textit{arXiv preprint} \texttt{arXiv:2611.36196 [cs.LG]} (Nov 2026). \\
   {\small\textcolor{muted}{Formulates manifold-constrained 4D Tucker fast-weight memory updates on the Stiefel manifold without SVD overhead, enabling cubic-kernel linear attention, exact subspace unlearning, and $O(1)$ multi-hop retrieval.}}
 
@@ -59,12 +62,15 @@ Geometric Deep Learning, 4D Tensor-Network Architectures, Quaternion Algebra, St
 
 \cvsection{Research Software \& Open-Source Artifacts}
 \begin{itemize}
-  \setlength{\itemsep}{6pt}
+  \setlength{\itemsep}{5pt}
   \setlength{\parskip}{0pt}
   \setlength{\topsep}{0pt}
   \setlength{\partopsep}{0pt}
+  \item \textbf{multihead-signed-palette-attention} \hfill \texttt{\small github.com/shu195/multihead-signed-palette-attention} \\
+  {\small\textcolor{muted}{Pure-Python fused Triton kernel and PyTorch implementation ($\le 2.29 \times 10^{-5}$ gradient match vs.\ eager PyTorch; 2.1x training speedup on Tesla T4).}}
+
   \item \textbf{QuatTucker-ZigZagGPT} \hfill \texttt{\small github.com/shu195/QuatTucker-ZigZagGPT} \\
-  {\small\textcolor{muted}{Reference implementation of Quaternion-Tucker ZigZag Networks for hypercomplex sequence modeling; accompanying weights and checkpoints hosted on HuggingFace (\texttt{spacetime9}).}}
+  {\small\textcolor{muted}{Reference implementation of Quaternion-Tucker ZigZag Networks for hypercomplex sequence modeling; weights and checkpoints hosted on HuggingFace (\texttt{spacetime9}).}}
 
   \item \textbf{Euler--Lagrange Neural Optimizer} \hfill \texttt{\small github.com/shu195/euler-lagrange-neural-optimizer} \\
   {\small\textcolor{muted}{Variational neural optimization framework deriving parameter update rules from continuous-time Lagrangian mechanics and action principles.}}
@@ -82,12 +88,12 @@ Geometric Deep Learning, 4D Tensor-Network Architectures, Quaternion Algebra, St
 
 \cvsection{Technical Skills}
 \begin{itemize}
-  \setlength{\itemsep}{3pt}
+  \setlength{\itemsep}{2pt}
   \setlength{\parskip}{0pt}
   \setlength{\topsep}{0pt}
   \setlength{\partopsep}{0pt}
-  \item \textbf{Languages \& Tools:} Python, C++, \LaTeX{}, Git/GitHub, Lean 4
-  \item \textbf{Domains:} PyTorch / Deep Learning, Tensor Decompositions, Linear Programming, Symbolic \& Numerical Verification
+  \item \textbf{Languages \& Tools:} Python, Triton, C++, \LaTeX{}, Git/GitHub, Lean 4
+  \item \textbf{Domains:} PyTorch / Custom GPU Kernels, Tensor Decompositions, Linear Programming, Symbolic \& Numerical Verification
 \end{itemize}
 
 \end{document}
