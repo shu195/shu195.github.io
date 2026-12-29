@@ -1,6 +1,6 @@
 \documentclass[10pt,a4paper]{article}
 
-\usepackage[top=0.48in, bottom=0.48in, left=0.55in, right=0.55in]{geometry}
+\usepackage[top=0.45in, bottom=0.45in, left=0.52in, right=0.52in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
@@ -16,10 +16,10 @@
 \tolerance=1000
 
 \newcommand{\cvsection}[1]{%
-  \vspace{10pt}%
+  \vspace{9pt}%
   {\large\bfseries\color{accent}#1}\par
   \vspace{2pt}\hrule height 0.6pt\par
-  \vspace{5pt}%
+  \vspace{4pt}%
 }
 
 \begin{document}
@@ -38,7 +38,7 @@
 \vspace{1pt}
 
 \cvsection{Research Interests}
-Geometric Deep Learning, Linear-Time Sequence Mixing \& Triton Kernels, 4D Tensor-Network Architectures, Stiefel Manifold Optimization, Variational / Lagrangian Optimization, Analytic Number Theory, and Theoretical \& Computational Astrophysics.
+Geometric Deep Learning, Physics-Inspired Optimization, Linear-Time Sequence Mixing \& Triton Kernels, 4D Tensor-Network Architectures, Analytic Number Theory, and Theoretical \& Computational Astrophysics.
 
 \cvsection{Education}
 \textbf{SAGE University Bhopal} \hfill \textit{Aug 2023 -- Jun 2026} \\
@@ -50,36 +50,33 @@ Geometric Deep Learning, Linear-Time Sequence Mixing \& Triton Kernels, 4D Tenso
   \setlength{\parskip}{0pt}
   \setlength{\topsep}{0pt}
   \setlength{\partopsep}{0pt}
-  \item \textbf{Shubham Barmase}. ``Multi-Head Signed-Palette Attention: O($T \cdot K$) Decayed Linear Sequence Mixing That Outperforms RoPE + FlashAttention with Zero-Shot 8x Length Extrapolation.'' \textit{arXiv preprint} \texttt{arXiv:2612.26243 [cs.LG]} (Dec 2026). \\
-  {\small\textcolor{muted}{Introduces an $O(T \cdot K)$ linear-time sequence mixer with zero $QK^\top$ matrices, causal depthwise \texttt{Conv1D}, dynamic-decay memory buckets ($K=8$, 2\,KB/head in \texttt{fp32}), and a signed retrieval palette. Outperforms a 95.2M Llama + RoPE + FlashAttention baseline on Streaming FineWeb by 15.3\% PPL at $T=256$ and 27.3\% at $T=2048$ (8x zero-shot); fused Triton kernel runs 13.19x faster than FlashAttention at $T=65536$ with lower peak VRAM ($T \ge 512$).}}
+  \item \textbf{Shubham Barmase}. ``HOLON: Holographic Fast-Weight Relativistic Optimization for Transformer and Post-Transformer Language Models.'' \textit{arXiv preprint} \texttt{arXiv:2612.42618 [cs.LG]} (Dec 2026) \texttt{\small [holon-optimizer]}. \\
+  {\small\textcolor{muted}{Single-file PyTorch optimizer unifying Relativistic Hamiltonian Mechanics, factored fast-weight preconditioning, 12-GEMM Zero-Sync TensorCore Polar Projection (vs.\ Muon's 15), and Online-Tucker $O(mnr)$ CPU mode (up to 108.45x kernel speedup). On FineWeb-Edu (T4, fp16), beats Muon (-2.4 PPL, 891\,MB less peak VRAM at 10M) and AdamW (-115.9 PPL at 99M), and outperforms NorMuon by -31.9 PPL on 100\% attention-free QUARTZ-10M with 4x zero-shot extrapolation.}}
+
+  \item \textbf{Shubham Barmase}. ``Quaternion-Tucker ZigZag Networks: Halving Transformer Backbone Parameters and Enabling Exact 2D Zero-Loss Continual Scaling.'' \textit{arXiv preprint} \texttt{arXiv:2611.33983 [cs.LG]} (Nov 2026). \texttt{\small [github.com/shu195/QuatTucker-ZigZagGPT]} \\
+  {\small\textcolor{muted}{Formulates the $L$-layer FFN stack as a 3D tensor cuboid with 4D quaternion Hamilton GEMMs, $64\times 64$ block-diagonal Tucker SwiGLU cores, and braided ZigZag routing. On A100, a 39.0M backbone beats 85.0M StandardGPT at 5/5 checkpoints; continual 2D zero-loss scaling across 6.00B tokens (bit-exact depth expansion, \texttt{max\_diff=0.000000}) to 70.9M reaches 28.74 PPL and 44.75\% zero-shot accuracy across 16,955 benchmark questions, matching GPT-3 Small at 50x fewer tokens.}}
+
+  \item \textbf{Shubham Barmase}. ``Multi-Head Signed-Palette Attention: O($T \cdot K$) Decayed Linear Sequence Mixing That Outperforms RoPE + FlashAttention with Zero-Shot 8x Length Extrapolation.'' \textit{arXiv preprint} \texttt{arXiv:2612.26243 [cs.LG]} (Dec 2026). \texttt{\small [github.com/shu195/multihead-signed-palette-attention]} \\
+  {\small\textcolor{muted}{Linear-time $O(T \cdot K)$ mixer with zero $QK^\top$ matrices, causal \texttt{Conv1D}, dynamic-decay buckets ($K=8$, 2\,KB/head in \texttt{fp32}), and signed retrieval palette. Beats 95.2M Llama + RoPE + FlashAttention on FineWeb by 15.3\% PPL at $T=256$ and 27.3\% at $T=2048$ (8x zero-shot); fused Triton kernel matches exact gradients ($\le 2.29\times 10^{-5}$), trains 2.1x faster than eager PyTorch, and runs 2.39x faster than FlashAttention at $T=8192$ with lower peak VRAM ($T \ge 512$).}}
 
   \item \textbf{Shubham Barmase}. ``Stiefel-Projected 4D Tucker Fast-Weight Memory: Zero-SVD Cubic-Kernel Linear Attention, Exact Subspace Unlearning and O(1) Multi-Hop Retrieval.'' \textit{arXiv preprint} \texttt{arXiv:2611.36196 [cs.LG]} (Nov 2026). \\
-  {\small\textcolor{muted}{Formulates manifold-constrained 4D Tucker fast-weight memory updates on the Stiefel manifold without SVD overhead, enabling cubic-kernel linear attention, exact subspace unlearning, and $O(1)$ multi-hop retrieval.}}
-
-  \item \textbf{Shubham Barmase}. ``Quaternion-Tucker ZigZag Networks.'' \textit{arXiv preprint} \texttt{arXiv:2611.33983 [cs.LG]} (Nov 2026). \\
-  {\small\textcolor{muted}{Introduces a 4D hypercomplex tensor-decomposition architecture combining quaternion algebra with Tucker factorization for parameter-efficient sequence modeling.}}
+  {\small\textcolor{muted}{Elevates recurrent state to a 4th-order Tucker core projected through orthonormal Stiefel frames with zero SVD truncation and degree-3 parallel dual-form training. Hits 98.6\% Recall@1 at $N=1,024$ correlated needles (where 2D DeltaNet collapses to 0.0\%), 82.6\% Both-Gold@2 on 12k-edge HotpotQA (vs.\ 29.6\% Vector RAG), and bit-exact (\texttt{0.0000}) 1-step machine unlearning.}}
 \end{enumerate}
 
-\cvsection{Research Software \& Open-Source Artifacts}
+\cvsection{Independent Software \& Archival Artifacts}
 \begin{itemize}
-  \setlength{\itemsep}{5pt}
+  \setlength{\itemsep}{4pt}
   \setlength{\parskip}{0pt}
   \setlength{\topsep}{0pt}
   \setlength{\partopsep}{0pt}
-  \item \textbf{multihead-signed-palette-attention} \hfill \texttt{\small github.com/shu195/multihead-signed-palette-attention} \\
-  {\small\textcolor{muted}{Pure-Python fused Triton kernel and PyTorch implementation ($\le 2.29 \times 10^{-5}$ gradient match vs.\ eager PyTorch; 2.1x training speedup on Tesla T4).}}
-
-  \item \textbf{QuatTucker-ZigZagGPT} \hfill \texttt{\small github.com/shu195/QuatTucker-ZigZagGPT} \\
-  {\small\textcolor{muted}{Reference implementation of Quaternion-Tucker ZigZag Networks for hypercomplex sequence modeling; weights and checkpoints hosted on HuggingFace (\texttt{spacetime9}).}}
-
   \item \textbf{Euler--Lagrange Neural Optimizer} \hfill \texttt{\small github.com/shu195/euler-lagrange-neural-optimizer} \\
   {\small\textcolor{muted}{Variational neural optimization framework deriving parameter update rules from continuous-time Lagrangian mechanics and action principles.}}
 
   \item \textbf{Dual LP \& Lattice Bounds (Lehmer / Giuga)} \hfill \texttt{\small github.com/shu195/lehmer-dual-lp-bound} \\
   {\small\textcolor{muted}{Exact dual linear programming and lattice-obstruction verification for Lehmer's totient problem and Giuga's conjecture using arbitrary-precision arithmetic and formal proofs.}}
 
-  \item \textbf{CERN Zenodo Research Archive} \\
-  {\small\textcolor{muted}{Permanent DOIs:
+  \item \textbf{HuggingFace Model Hub \& CERN Zenodo Archive} \hfill \texttt{\small huggingface.co/spacetime9} \\
+  {\small\textcolor{muted}{Open weights on HuggingFace; Zenodo DOIs:
   \texttt{10.5281/zenodo.24424501},
   \texttt{10.5281/zenodo.24011081}, \\
   \texttt{10.5281/zenodo.23423238},
